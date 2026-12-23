@@ -1,0 +1,25 @@
+{
+  "name": "Patil Lawns — Mangal Karyalay Manager",
+  "short_name": "Patil Lawns",
+  "description": "Booking availability, advance payments, and 1–2 day reminders for Patil Lawns Mangal Karyalay.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fef6ea",
+  "theme_color": "#8c2d19",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

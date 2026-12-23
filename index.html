@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Patil Lawns" />
+  <meta name="theme-color" content="#8c2d19" />
+  <title>Patil Lawns &mdash; Mangal Karyalay Booking &amp; Payment Manager</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img class="brand-logo" src="assets/logo.png" alt="Patil Lawns logo" width="56" height="56" />
+        <div>
+          <h1>Patil Lawns</h1>
+          <p class="brand-sub">Mangal Karyalay &bull; Event &amp; Payment Register</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" id="installAppBtn" type="button" title="Install as an app on iPhone, Android, or Desktop">
+          📲 Install App
+        </button>
+        <button class="btn btn-outline btn-sm" id="notifyPermissionBtn" type="button" title="Enable browser alerts for upcoming events">
+          🔔 Alerts
+        </button>
+        <button class="btn btn-outline btn-sm" id="adminToggleBtn" type="button" title="Unlock Admin/Developer edit mode">
+          🔒 Locked
+        </button>
+        <button class="btn btn-primary btn-sm" id="openBookingModalBtn" type="button">
+          + New Booking
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <!-- Venue Hero Banner -->
+    <section class="venue-hero" aria-label="Patil Lawns Venue Overview">
+      <div class="venue-hero-overlay">
+        <span class="hero-pill">Mangal Karyalay &bull; Weddings &bull; Haldi &bull; Receptions</span>
+        <h2>Patil Lawns Booking &amp; Event Hub</h2>
+        <p>Check open dates in one second, record customer bookings and advance payments, and get automatic 1–2 day reminders.</p>
+      </div>
+    </section>
+
+    <!-- 1-2 Day Upcoming Reminder Banner -->
+    <section class="reminder-banner" id="reminderBanner" aria-live="polite" hidden>
+      <div class="reminder-head">
+        <div>
+          <span class="badge badge-alert">⏰ 1–2 Day Event Reminder</span>
+          <h2 id="reminderTitle">Upcoming Celebrations</h2>
+        </div>
+        <button class="btn btn-outline btn-sm" id="dismissBannerBtn" type="button">Hide</button>
+      </div>
+      <div class="reminder-list" id="reminderList"></div>
+    </section>
+
+    <!-- Instant Phone-Call Availability Checker -->
+    <section class="card availability-card" aria-labelledby="availHeading">
+      <div class="avail-row">
+        <div>
+          <span class="eyebrow">Instant Date Check</span>
+          <h2 id="availHeading">Is a Date Available?</h2>
+          <p class="muted">Pick any date while on a call with a customer to see status instantly.</p>
+        </div>
+        <div class="avail-controls">
+          <input type="date" id="quickCheckDate" aria-label="Select date to check availability" />
+          <button class="btn btn-primary" id="quickBookDateBtn" type="button" hidden>
+            Book This Date
+          </button>
+        </div>
+      </div>
+      <div class="avail-result" id="quickCheckResult" aria-live="polite"></div>
+    </section>
+
+    <!-- KPI Summary -->
+    <section class="kpi-grid" aria-label="Booking and payment summary">
+      <article class="kpi-card">
+        <span class="kpi-label">Total Bookings</span>
+        <strong class="kpi-val" id="kpiTotal">0</strong>
+        <small class="kpi-sub" id="kpiUpcoming">0 upcoming</small>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Next 2 Days</span>
+        <strong class="kpi-val" id="kpiSoon">0</strong>
+        <small class="kpi-sub">Reminder window</small>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Advance Collected</span>
+        <strong class="kpi-val" id="kpiCollected">₹0</strong>
+        <small class="kpi-sub">Across active bookings</small>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Balance Pending</span>
+        <strong class="kpi-val kpi-warn" id="kpiPending">₹0</strong>
+        <small class="kpi-sub">Remaining to collect</small>
+      </article>
+    </section>
+
+    <!-- Main Split: Calendar + Bookings Register -->
+    <section class="workspace-grid">
+      <!-- Interactive Monthly Calendar -->
+      <article class="card calendar-card">
+        <div class="card-head">
+          <div>
+            <span class="eyebrow">Date Calendar</span>
+            <h2 id="calendarMonthLabel">Month Year</h2>
+          </div>
+          <div class="cal-nav">
+            <button class="icon-btn" id="prevMonthBtn" type="button" aria-label="Previous month">&larr;</button>
+            <button class="btn btn-outline btn-xs" id="todayMonthBtn" type="button">Today</button>
+            <button class="icon-btn" id="nextMonthBtn" type="button" aria-label="Next month">&rarr;</button>
+          </div>
+        </div>
+
+        <div class="cal-legend">
+          <span><i class="dot dot-free"></i> Available</span>
+          <span><i class="dot dot-partial"></i> Partial Slot</span>
+          <span><i class="dot dot-booked"></i> Booked</span>
+          <span><i class="dot dot-soon"></i> Within 2 Days</span>
+        </div>
+
+        <div class="cal-weekdays" aria-hidden="true">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div class="cal-grid" id="calendarGrid" role="grid" aria-label="Monthly booking calendar"></div>
+      </article>
+
+      <!-- Bookings List & Filters -->
+      <article class="card register-card">
+        <div class="card-head register-head">
+          <div>
+            <span class="eyebrow">Event Register</span>
+            <h2>Saved Bookings</h2>
+          </div>
+          <div class="register-tools">
+            <input
+              type="search"
+              id="searchBookings"
+              placeholder="Search customer, phone, date..."
+              aria-label="Search bookings"
+            />
+            <select id="filterEventType" aria-label="Filter by celebration type">
+              <option value="all">All Events</option>
+              <option value="Wedding">Wedding</option>
+              <option value="Haldi">Haldi</option>
+              <option value="Engagement">Engagement</option>
+              <option value="Reception">Reception</option>
+              <option value="Birthday">Birthday / Naming</option>
+              <option value="Other">Other</option>
+            </select>
+            <select id="filterPaymentStatus" aria-label="Filter by payment status">
+              <option value="all">All Payments</option>
+              <option value="Pending">Pending / Partial</option>
+              <option value="Paid">Fully Paid</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="booking-list" id="bookingList"></div>
+      </article>
+    </section>
+
+    <!-- Backup, Data Protection & Sync Info -->
+    <section class="card backup-card">
+      <div class="backup-row">
+        <div>
+          <span class="eyebrow">Data Protection &amp; Backup</span>
+          <h3>Locked Records &amp; Export</h3>
+          <p class="muted">
+            Saved bookings stay locked to prevent accidental edits. Unlock <strong>Admin Mode</strong> (default PIN: <code>2026</code>) to edit or delete existing records, or export a JSON backup file anytime.
+          </p>
+        </div>
+        <div class="backup-actions">
+          <button class="btn btn-outline btn-sm" id="exportBackupBtn" type="button">⬇ Export JSON Backup</button>
+          <label class="btn btn-outline btn-sm file-btn">
+            ⬆ Restore Backup
+            <input type="file" id="importBackupInput" accept="application/json" hidden />
+          </label>
+          <button class="btn btn-outline btn-sm" id="changePinBtn" type="button">🔑 Admin PIN</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Booking Modal -->
+  <div class="modal-backdrop" id="bookingModal" hidden role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow" id="bookingModalEyebrow">New Reservation</span>
+          <h3 id="bookingModalTitle">Add Patil Lawns Booking</h3>
+        </div>
+        <button class="icon-btn" id="closeBookingModal" type="button" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="bookingForm" class="booking-form">
+        <input type="hidden" id="bookingId" />
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="eventDate">Event Date *</label>
+            <input type="date" id="eventDate" required />
+          </div>
+          <div class="field">
+            <label for="eventSlot">Time Slot *</label>
+            <select id="eventSlot" required>
+              <option value="Full Day">Full Day (Morning + Evening)</option>
+              <option value="Morning">Morning (6 AM – 3 PM)</option>
+              <option value="Evening">Evening (4 PM – 11:30 PM)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="eventType">Celebration Type *</label>
+            <select id="eventType" required>
+              <option value="Wedding">Wedding (Lagna)</option>
+              <option value="Haldi">Haldi</option>
+              <option value="Engagement">Engagement (Sakharpuda)</option>
+              <option value="Reception">Reception</option>
+              <option value="Birthday">Birthday / Naming Ceremony</option>
+              <option value="Other">Other Celebration</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="venueArea">Venue Section *</label>
+            <select id="venueArea" required>
+              <option value="Main Lawn + Hall">Main Lawn + Banquet Hall</option>
+              <option value="Main Lawn">Main Lawn Only</option>
+              <option value="Banquet Hall">Banquet Hall Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="slotConflictWarning" class="conflict-alert" hidden></div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="customerName">Customer / Family Name *</label>
+            <input type="text" id="customerName" placeholder="e.g. Rajesh Deshmukh" required />
+          </div>
+          <div class="field">
+            <label for="customerPhone">Mobile Number *</label>
+            <input type="tel" id="customerPhone" placeholder="e.g. 9876543210" required />
+          </div>
+          <div class="field">
+            <label for="guestCount">Expected Guests</label>
+            <input type="number" id="guestCount" min="10" step="10" placeholder="e.g. 500" />
+          </div>
+          <div class="field">
+            <label for="reminderDays">Remind Before (Days)</label>
+            <select id="reminderDays">
+              <option value="2">2 Days Before (Recommended)</option>
+              <option value="1">1 Day Before</option>
+              <option value="3">3 Days Before</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="payment-box">
+          <h4>Payment Details (₹)</h4>
+          <div class="form-grid three-col">
+            <div class="field">
+              <label for="totalAmount">Total Package (₹) *</label>
+              <input type="number" id="totalAmount" min="0" step="500" placeholder="e.g. 85000" required />
+            </div>
+            <div class="field">
+              <label for="paidAmount">Advance / Paid (₹) *</label>
+              <input type="number" id="paidAmount" min="0" step="500" placeholder="e.g. 25000" required />
+            </div>
+            <div class="field">
+              <label for="balancePreview">Balance Due (₹)</label>
+              <input type="text" id="balancePreview" readonly value="₹0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="eventNotes">Notes (Catering, Mandap, Sound, Special Requests)</label>
+          <textarea id="eventNotes" rows="2" placeholder="Optional details..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-outline" id="cancelBookingBtn" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save &amp; Lock Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Receipt / Details Modal -->
+  <div class="modal-backdrop" id="detailModal" hidden role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">Booking Receipt &amp; Lock Status</span>
+          <h3 id="detailModalTitle">Patil Lawns Booking</h3>
+        </div>
+        <button class="icon-btn" id="closeDetailModal" type="button" aria-label="Close receipt modal">&times;</button>
+      </div>
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div class="modal-backdrop" id="pinModal" hidden role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">Developer / Admin Access</span>
+          <h3 id="pinModalTitle">Unlock Edit Mode</h3>
+        </div>
+        <button class="icon-btn" id="closePinModal" type="button" aria-label="Close PIN modal">&times;</button>
+      </div>
+      <form id="pinForm" class="booking-form">
+        <p class="muted" id="pinModalDesc">Enter Admin PIN (default: <code>2026</code>) to edit existing records.</p>
+        <div class="field">
+          <label for="pinInput">PIN</label>
+          <input type="password" id="pinInput" inputmode="numeric" maxlength="10" required placeholder="Enter PIN" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" id="cancelPinBtn" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit" id="pinSubmitBtn">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mobile App Install Guide Modal -->
+  <div class="modal-backdrop" id="installModal" hidden role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">Mobile App Setup</span>
+          <h3 id="installModalTitle">Install Patil Lawns App</h3>
+        </div>
+        <button class="icon-btn" id="closeInstallModal" type="button" aria-label="Close install modal">&times;</button>
+      </div>
+      <div class="booking-form">
+        <p class="muted">
+          Use <strong>Patil Lawns</strong> like a full-screen mobile app with a home-screen icon and offline support (requires opening the live <code>https://</code> link):
+        </p>
+        <div class="payment-box">
+          <h4>On Apple iPhone (Safari)</h4>
+          <p class="muted">1. Tap the <strong>Share</strong> button (square with up arrow) at the bottom of Safari.<br />2. Tap <strong>Add to Home Screen</strong> &rarr; <strong>Add</strong>.</p>
+        </div>
+        <div class="payment-box">
+          <h4>On Android / Desktop (Chrome / Edge)</h4>
+          <p class="muted">Tap <strong>Install App</strong> when prompted, or open browser menu (&vellip;) &rarr; <strong>Install app / Add to Home screen</strong>.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" id="okInstallModalBtn" type="button">Got It</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
